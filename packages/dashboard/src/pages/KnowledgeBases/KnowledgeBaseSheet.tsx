@@ -10,6 +10,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  message,
 } from "@octop/ui";
 import { knowledgeBasesApi } from "@/api/modules/knowledgeBases";
 import {
@@ -51,7 +52,6 @@ export function KnowledgeBaseSheet({
     iconName,
     iconUrl,
     isMobile,
-    message,
     pendingAvatarFile,
     saveBase,
     setAvatarBusy,
