@@ -64,8 +64,10 @@ import {
 import {
   applyRemoteUserFrame,
   applySteerProtocolFrame,
+  getSessionWorkspaceId,
   hitlKeepsSocket,
   parkLiveSocketForHitl,
+  setSessionWorkspaceId,
 } from "./chatStoreSteer";
 import { finalizeHostTurn } from "./chatStoreTools";
 
@@ -91,6 +93,7 @@ async function sendTurnWebSocket(
   clientMessageId?: string | null,
   sessionMode?: string | null,
   resumeId?: string,
+  workspaceId?: string | null,
 ): Promise<boolean> {
   const state = getOrCreate(sessionId);
   const resolvedThreadId = (threadId || sessionId).trim();
@@ -194,6 +197,13 @@ async function sendTurnWebSocket(
       if (sessionMode) payload.session_mode = sessionMode;
       const localDirectory = localDirectoryForTurn(agentId, threadId ?? null);
       if (localDirectory) payload.local_directory = localDirectory;
+      const effectiveWorkspaceId =
+        workspaceId ||
+        getSessionWorkspaceId(resolvedThreadId) ||
+        getSessionWorkspaceId(sessionId);
+      if (effectiveWorkspaceId) {
+        payload.workspace_id = effectiveWorkspaceId;
+      }
       if (hitlPolicy) payload.hitl_policy = hitlPolicy;
       ws.send(JSON.stringify(payload));
     };
@@ -447,7 +457,12 @@ export async function sendTurn(
   hitlPolicy?: { mode: string; tools?: string[] } | null,
   clientMessageId?: string | null,
   sessionMode?: string | null,
+  workspaceId?: string | null,
 ): Promise<void> {
+  if (workspaceId) {
+    setSessionWorkspaceId(sessionId, workspaceId);
+    if (threadId) setSessionWorkspaceId(threadId, workspaceId);
+  }
   const state = getOrCreate(sessionId);
   const resumeId = typeof input === "string" ? undefined : input.resumeTurnId;
   const text = typeof input === "string" ? input : "";
@@ -569,6 +584,7 @@ export async function sendTurn(
     clientMessageId,
     sessionMode,
     resumeId,
+    workspaceId,
   );
   if (!wsOk) {
     state.messages = [

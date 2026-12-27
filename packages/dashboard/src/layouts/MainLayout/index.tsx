@@ -84,12 +84,10 @@ export default function MainLayout() {
   const currentPath = location.pathname;
   const selectedKey = resolveSelectedKey(currentPath);
   const isMobile = useIsMobile();
-  const { layoutMode, minimalNewUiPreview } = useLayoutMode();
+  const { layoutMode } = useLayoutMode();
   useDashboardPushToast();
   useKeyboardOffset();
-  const isMinimalLayout = layoutMode === "minimal";
-  const isProjectWorkspacePreview =
-    isMinimalLayout && Boolean(minimalNewUiPreview);
+  const isProjectLayout = layoutMode === "project";
   const isFullscreen =
     FULLSCREEN_PATHS.has(currentPath) ||
     [...FULLSCREEN_PATHS].some((p) => currentPath.startsWith(p + "/")) ||
@@ -229,7 +227,7 @@ export default function MainLayout() {
   const handleNavRailToggle = useCallback(() => {
     if (collapsed) {
       persistNavCollapsed(false);
-      if (!isMinimalLayout && isChatPath(currentPath) && !chatSidebarOpen) {
+      if (!isProjectLayout && isChatPath(currentPath) && !chatSidebarOpen) {
         setChatSidebarOpen(true);
       }
       return;
@@ -239,7 +237,7 @@ export default function MainLayout() {
     collapsed,
     chatSidebarOpen,
     currentPath,
-    isMinimalLayout,
+    isProjectLayout,
     persistNavCollapsed,
     setChatSidebarOpen,
   ]);
@@ -253,7 +251,7 @@ export default function MainLayout() {
    * flip a boolean nobody can see.
    */
   const handleHistoryRailToggle = useCallback(() => {
-    if (isMinimalLayout) return; // Minimal has one rail; history lives inside it.
+    if (isProjectLayout) return; // Project mode has one rail; history lives inside it.
     if (isChatPath(currentPath)) {
       if (chatSidebarOpen) {
         setChatSidebarOpen(false);
@@ -268,7 +266,7 @@ export default function MainLayout() {
   }, [
     chatSidebarOpen,
     currentPath,
-    isMinimalLayout,
+    isProjectLayout,
     navigate,
     setChatSidebarOpen,
   ]);
@@ -323,9 +321,9 @@ export default function MainLayout() {
   }, []);
 
   // Chat history rail expand: if nav is also collapsed, open both rails.
-  // Minimal layout has no second rail — Sidebar handles records pane itself.
+  // Project layout has no second rail — ProjectSidebar owns history.
   useEffect(() => {
-    if (isMinimalLayout) return;
+    if (isProjectLayout) return;
     const handler = () => {
       setChatSidebarOpen(true);
       if (collapsed) {
@@ -334,7 +332,7 @@ export default function MainLayout() {
     };
     window.addEventListener(EXPAND_CHAT_RAIL_EVENT, handler);
     return () => window.removeEventListener(EXPAND_CHAT_RAIL_EVENT, handler);
-  }, [collapsed, isMinimalLayout, persistNavCollapsed, setChatSidebarOpen]);
+  }, [collapsed, isProjectLayout, persistNavCollapsed, setChatSidebarOpen]);
 
   const handleRouteErrorHome = useCallback(() => {
     navigate("/chat");
@@ -366,7 +364,7 @@ export default function MainLayout() {
     currentPath,
     guideReadyFor,
     isChatRoute &&
-      !(isMobile && (!collapsed || (!isMinimalLayout && chatSidebarOpen))),
+      !(isMobile && (!collapsed || (!isProjectLayout && chatSidebarOpen))),
   );
 
   useEffect(() => {
@@ -428,7 +426,7 @@ export default function MainLayout() {
     </>
   );
 
-  if (isProjectWorkspacePreview) {
+  if (isProjectLayout) {
     return (
       <ServiceRestartProvider>
         <BackupOperationProvider>
@@ -467,7 +465,7 @@ export default function MainLayout() {
         <div
           className="octop-window-shell"
           data-chat-rail={
-            isChatRoute && !isMinimalLayout && chatSidebarOpen
+            isChatRoute && !isProjectLayout && chatSidebarOpen
               ? "open"
               : "closed"
           }
@@ -556,7 +554,7 @@ export default function MainLayout() {
               )}
             </div>
 
-            {isChatRoute && !isMinimalLayout && (
+            {isChatRoute && !isProjectLayout && (
               <div
                 id={CHAT_HISTORY_RAIL_ID}
                 style={{

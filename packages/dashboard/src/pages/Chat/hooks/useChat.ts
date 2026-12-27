@@ -145,6 +145,7 @@ export function useChat(
       conversationMode?: "ask" | "plan" | "craft" | null,
       hitlPolicy?: HitlSessionPolicy | null,
       sessionMode?: string | null,
+      workspaceId?: string | null,
     ) => {
       const key = storeKey || stableSessionId;
 
@@ -191,6 +192,7 @@ export function useChat(
         hitlPolicy,
         userMsg.id,
         sessionMode,
+        workspaceId,
       );
     },
     [currentUser, stableSessionId],
